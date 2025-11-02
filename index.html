@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teste Caça-plavras</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Estilo para garantir que as células da grade sejam sempre quadradas e o texto esteja centralizado */
+        .grid-cell {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            aspect-ratio: 1 / 1; /* Mantém a proporção de 1:1 (quadrado) */
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+    </style>
+</head>
+
+<body class="bg-gray-900 text-white font-sans flex flex-col items-center min-h-screen p-4">
+
+    <div class="w-full max-w-2xl mx-auto text-center">
+        <!-- Título da Página -->
+        <header class="mb-8">
+            <h1 class="text-3xl md:text-4xl font-bold text-cyan-400">Testador de Grade de Caça-Palavras</h1>
+            <p class="text-gray-400 mt-2">Ajuste a largura e a altura para testar os limites visuais no seu dispositivo.</p>
+        </header>
+
+        <!-- Controles para alterar o tamanho da grade -->
+        <div class="bg-gray-800 p-6 rounded-lg shadow-lg mb-8 flex flex-col sm:flex-row items-center justify-center gap-4">
+            <div class="w-full sm:w-auto">
+                <label for="widthInput" class="block text-sm font-medium text-gray-300 mb-1">Largura (Colunas)</label>
+                <input type="number" id="widthInput" value="15" min="5" max="50" class="w-full p-2 rounded-md bg-gray-700 border border-gray-600 text-white focus:ring-2 focus:ring-cyan-500 focus:outline-none">
+            </div>
+            <div class="w-full sm:w-auto">
+                <label for="heightInput" class="block text-sm font-medium text-gray-300 mb-1">Altura (Linhas)</label>
+                <input type="number" id="heightInput" value="15" min="5" max="50" class="w-full p-2 rounded-md bg-gray-700 border border-gray-600 text-white focus:ring-2 focus:ring-cyan-500 focus:outline-none">
+            </div>
+            <button id="generateBtn" class="w-full sm:w-auto mt-4 sm:mt-0 self-end bg-cyan-500 hover:bg-cyan-600 text-gray-900 font-bold py-2 px-6 rounded-md transition-colors duration-300">
+                Gerar Grade
+            </button>
+        </div>
+
+        <!-- Container onde a grade do caça-palavras será exibida -->
+        <main id="wordSearchContainer" class="w-full p-2 bg-gray-800 rounded-lg shadow-lg">
+            <div id="grid" class="grid gap-1">
+                <!-- As células da grade serão inseridas aqui via JavaScript -->
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Selecionando os elementos do DOM
+        const widthInput = document.getElementById('widthInput');
+        const heightInput = document.getElementById('heightInput');
+        const generateBtn = document.getElementById('generateBtn');
+        const gridContainer = document.getElementById('grid');
+
+        // Função para gerar uma letra maiúscula aleatória
+        function getRandomLetter() {
+            const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+            return alphabet[Math.floor(Math.random() * alphabet.length)];
+        }
+
+        // Função principal para gerar e exibir a grade
+        function generateGrid() {
+            // Obtendo os valores dos inputs, com um valor padrão de 10 se estiverem vazios
+            const width = parseInt(widthInput.value) || 10;
+            const height = parseInt(heightInput.value) || 10;
+
+            // Limpando a grade anterior
+            gridContainer.innerHTML = '';
+
+            // Ajustando o estilo do container da grade para ter o número correto de colunas
+            gridContainer.style.gridTemplateColumns = `repeat(${width}, minmax(0, 1fr))`;
+
+            // Criando as células da grade
+            const totalCells = width * height;
+            for (let i = 0; i < totalCells; i++) {
+                const cell = document.createElement('div');
+                cell.className = 'grid-cell bg-gray-700 rounded-sm text-sm md:text-base';
+                cell.textContent = getRandomLetter(); // Preenche com uma letra aleatória
+                gridContainer.appendChild(cell);
+            }
+        }
+
+        // Adicionando o evento de clique ao botão
+        generateBtn.addEventListener('click', generateGrid);
+
+        // Gerando a grade inicial assim que a página carrega
+        window.addEventListener('DOMContentLoaded', generateGrid);
+    </script>
+</body>
+
+</html>
