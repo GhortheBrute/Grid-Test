@@ -3,51 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Grid Test</title>
-    <style>
-        body {
-            font-family: sans-serif;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            padding: 10px;
-            box-sizing: border-box;
-            background-color: #f4f4f4;
-        }
-        .controls {
-            margin-bottom: 20px;
-            display: flex;
-            gap: 10px;
-        }
-        .controls input {
-            width: 60px;
-            font-size: 16px;
-        }
-        #grid-container {
-            display: grid;
-            width: 95vw;
-            height: 80vh;
-            border: 1px solid #999;
-            background-color: #fff;
-            grid-template-columns: repeat(var(--cols, 10), 1fr);
-            grid-template-rows: repeat(var(--rows, 10), 1fr);
-        }
-        .grid-cell {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            border: 1px solid #ccc;
-            font-size: 14px;
-            box-sizing: border-box;
-            user-select: none;
-            text-transform: uppercase; /* Ensure all letters are uppercase */
-        }
-        /* This new class styles our target words */
-        .grid-cell.target {
-            color: #D32F2F; /* A nice red */
-            font-weight: bold;
-        }
-    </style>
+    <title>Teste de grid</title>
+    <link rel="shortcut icon" href="./assets/icon/crossword.png" type="image/x-icon">
+    <link rel="stylesheet" href="./assets/styles/style.css">
 </head>
 <body>
 
@@ -60,133 +18,30 @@
             <label for="cols">Colunas:</label>
             <input type="number" id="cols" value="10" min="5" max="30">
         </div>
-        <button id="generate">Gerar</button>
+        <button id="generate">Gerar grade</button>
     </div>
 
     <div id="grid-container"></div>
-    <div id="words-list"></div>
 
-    <script>
-        const grid = document.getElementById('grid-container');
-        const rowsInput = document.getElementById('rows');
-        const colsInput = document.getElementById('cols');
-        const genButton = document.getElementById('generate');
-        const wordsListDiv = document.getElementById('words-list');
+    <div id="word-controls-container">
 
-        // Your alphabet and target words
-        const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZÁÀÃÂÉÊÍÌÎÓÕÔÚÜÇ";
-        const targets = [
-            "DÍGRAFO", "ENCONTROCONSANATAL", "CONSOANTES", "FONEMAS",
-            "LETRAS", "DITONGO", "FONOLOGIA", "VOGAIS", "HIATO",
-            "SEMIVOGAIS", "ENCONTROVOCÁLICO", "TRITONGO"
-        ];
+        <div class="word-controls-col">
+            <h3>Gerenciar Palavras</h3>
+            <div id="add-word-form">
+                <input type="text" id="new-word-input" placeholder="Digite uma nova palavra...">
+                <button id="add-word-button">+</button>
+            </div>
+            <div id="manage-words-list">
+            </div>
+        </div>
 
-        // 8 directions (row, col)
-        const directions = [
-            { r: 0, c: 1 },  // Horizontal
-            { r: 1, c: 0 },  // Vertical
-            { r: 1, c: 1 },  // Diagonal Down-Right
-            { r: 1, c: -1 }, // Diagonal Down-Left
-            { r: 0, c: -1 }, // Horizontal Reverse
-            { r: -1, c: 0 }, // Vertical Reverse
-            { r: -1, c: -1}, // Diagonal Up-Left
-            { r: -1, c: 1 }  // Diagonal Up-Right
-        ];
+        <div class="word-controls-col">
+            <div id="word-status-list">
+            </div>
+        </div>
+    </div>
 
-        function generateGrid() {
-            const numRows = parseInt(rowsInput.value);
-            const numCols = parseInt(colsInput.value);
 
-            // 1. Create the data grid, fill with null
-            let gridData = Array(numRows).fill(null).map(() => Array(numCols).fill(null));
-
-            // 2. Place words
-            let placedWords = [];
-
-            // Sort words longest to shortest to make them fit better
-            const sortedTargets = [...targets].sort((a, b) => b.length - a.length);
-
-            for (const word of sortedTargets) {
-                if (placeWord(word, gridData, numRows, numCols)) {
-                    placedWords.push(word);
-                }
-            }
-
-            // 3. Render the visual grid
-            grid.innerHTML = ''; // Clear old grid
-            grid.style.setProperty('--rows', numRows);
-            grid.style.setProperty('--cols', numCols);
-
-            for (let r = 0; r < numRows; r++) {
-                for (let c = 0; c < numCols; c++) {
-                    const cell = document.createElement('div');
-                    cell.classList.add('grid-cell');
-
-                    const cellData = gridData[r][c];
-
-                    if (cellData) {
-                        // This letter is part of a target word
-                        cell.textContent = cellData.char;
-                        cell.classList.add('target');
-                    } else {
-                        // This is a filler cell
-                        cell.textContent = alphabet[Math.floor(Math.random() * alphabet.length)];
-                    }
-                    grid.appendChild(cell);
-                }
-            }
-
-            // 4. Update the word list
-            wordsListDiv.innerHTML = "<h3>Palavras:</h3>" + placedWords.join(',<br>');
-        }
-
-        function placeWord(word, gridData, numRows, numCols) {
-            const wordUpper = word.toUpperCase();
-            let attempts = 0;
-            const maxAttempts = 100; // Try 100 times to place a word
-
-            while (attempts < maxAttempts) {
-                attempts++;
-
-                // Pick a random direction and starting point
-                let dir = directions[Math.floor(Math.random() * directions.length)];
-                let startRow = Math.floor(Math.random() * numRows);
-                let startCol = Math.floor(Math.random() * numCols);
-
-                if (checkFit(wordUpper, gridData, startRow, startCol, dir, numRows, numCols)) {
-                    // It fits! Place it.
-                    for (let i = 0; i < wordUpper.length; i++) {
-                        let r = startRow + i * dir.r;
-                        let c = startCol + i * dir.c;
-                        gridData[r][c] = { char: wordUpper[i] };
-                    }
-                    return true; // Success
-                }
-            }
-            return false; // Failed to place
-        }
-
-        function checkFit(word, gridData, startRow, startCol, dir, numRows, numCols) {
-            for (let i = 0; i < word.length; i++) {
-                let r = startRow + i * dir.r;
-                let c = startCol + i * dir.c;
-
-                // Check 1: Out of bounds?
-                if (r < 0 || r >= numRows || c < 0 || c >= numCols) {
-                    return false;
-                }
-
-                // Check 2: Collision?
-                const existing = gridData[r][c];
-                if (existing && existing.char !== word[i]) {
-                    return false; // Collision with a different letter
-                }
-            }
-            return true; // It fits
-        }
-
-        genButton.addEventListener('click', generateGrid);
-        generateGrid(); // Generate initial grid on load
-    </script>
+    <script src="./assets/scripts/main.js"></script>
 </body>
 </html>
